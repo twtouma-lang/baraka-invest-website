@@ -7,13 +7,22 @@ sectors and industries, with Shariah-conscious analysis.
 
 ```
 baraka-invest-website/
-├── index.html          ← the whole page lives here
-├── assets/
-│   ├── img/            ← logo / graphics
-│   ├── fonts/          ← the web fonts the site uses
-│   └── js/             ← scripts powering the interactive bits
-└── README.md
+├── dist/                      ← the deployed site (Netlify publishes this folder)
+│   ├── index.html             ← website V5, Release 1.1 R12 (30 Nov 2026)
+│   └── assets/
+│       ├── fonts/             ← Cinzel + Lato web fonts
+│       ├── img/               ← logo, favicons
+│       └── samples/           ← the 12 sample reports linked from the Samples page
+├── netlify.toml               ← publish = "dist"
+├── netlify/edge-functions/
+│   ├── geo-block.ts           ← 451 for restricted / sanctioned jurisdictions
+│   └── password-gate.ts       ← whole site behind a password
+└── tools/                     ← scripts for the previous (bundler) build; they do not apply to V5
 ```
+
+Each sample card on the page links (Open and Download) to its file in
+`dist/assets/samples/`; the file name, report type, line and page count on
+every card match the PDF it opens.
 
 ## Sections on the page
 
@@ -28,7 +37,7 @@ baraka-invest-website/
 ## How to view it locally
 
 Serving the folder is more reliable than double-clicking `index.html`, because
-the page loads fonts and scripts. From inside this folder, run:
+the page loads fonts and the sample PDFs. From inside `dist/`, run:
 
 ```bash
 python3 -m http.server 8000
