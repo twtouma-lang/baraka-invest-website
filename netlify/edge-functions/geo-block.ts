@@ -26,6 +26,7 @@ const ALLOWED = new Set([
   "US", // United States
   "CA", // Canada
   "CH", // Switzerland
+  "LB", // Lebanon (since 10 Dec 2026)
 ]);
 
 // Sanctions — permanent. Do not edit when opening a cleared market.
