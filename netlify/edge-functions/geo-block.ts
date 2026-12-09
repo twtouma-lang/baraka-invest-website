@@ -16,14 +16,14 @@ import type { Context } from "https://edge.netlify.com";
 
 // Regulatory holds — reopened market by market as counsel clears each.
 const TIER_A = new Set([
-  // Named markets
-  "AU", "CA", "SG", "SA", "AE", "GB", "IN", "BR",
+  // Named markets (Canada reopened 9 Dec 2026)
+  "AU", "SG", "SA", "AE", "GB", "IN", "BR",
   // EU / EEA
   "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR",
   "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL",
   "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO",
-  // Asia-Pacific, Switzerland, Mexico and the remaining GCC
-  "HK", "CN", "TW", "KR", "CH", "MX", "QA", "KW",
+  // Asia-Pacific, Mexico and the remaining GCC (Switzerland reopened 9 Dec 2026)
+  "HK", "CN", "TW", "KR", "MX", "QA", "KW",
 ]);
 
 // Sanctions — permanent. Do not edit when reopening a cleared market.
