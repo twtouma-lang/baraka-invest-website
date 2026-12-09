@@ -1,9 +1,14 @@
 // Country access control, applied at the edge before any page is served.
 //
+// The site is open only to the countries in ALLOWED; every other country is
+// blocked, and so is a visitor whose country cannot be determined.
+//
 // Two lists, deliberately kept apart:
-//   TIER_A  regulatory holds. Each market is removed from this list as counsel
-//           clears it. Editing this list must never risk touching sanctions.
-//   TIER_B  sanctions. Permanent policy; changed only on an OFAC change.
+//   ALLOWED  the jurisdictions we serve. Add a market here as counsel clears it.
+//   TIER_B   sanctions. Permanent policy; changed only on an OFAC change.
+//            Checked first, so a sanctioned country is blocked even if it is
+//            ever added to ALLOWED by mistake, and its visitors are told the
+//            real reason.
 //
 // Blocked visitors get 451 Unavailable For Legal Reasons with a short
 // explanation, rather than a silent failure, so a legitimate prospect
@@ -14,27 +19,24 @@
 
 import type { Context } from "https://edge.netlify.com";
 
-// Regulatory holds — reopened market by market as counsel clears each.
-const TIER_A = new Set([
-  // Named markets (Canada reopened 9 Dec 2026)
-  "AU", "SG", "SA", "AE", "GB", "IN", "BR",
-  // EU / EEA
-  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR",
-  "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL",
-  "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO",
-  // Asia-Pacific, Mexico and the remaining GCC (Switzerland reopened 9 Dec 2026)
-  "HK", "CN", "TW", "KR", "MX", "QA", "KW",
+// The only jurisdictions the site is served to (since 9 Dec 2026).
+// ISO 3166-1 alpha-2 codes as Netlify reports them. Territories with their own
+// code (e.g. Puerto Rico "PR", Guam "GU") are not included by "US".
+const ALLOWED = new Set([
+  "US", // United States
+  "CA", // Canada
+  "CH", // Switzerland
 ]);
 
-// Sanctions — permanent. Do not edit when reopening a cleared market.
+// Sanctions — permanent. Do not edit when opening a cleared market.
 const TIER_B = new Set([
   "IR", "SY", "KP", "CU", "RU", "SD",
   "BY", "VE", "MM", "AF",
   "BI", "CF", "TD", "CG", "CD", "ER", "IQ", "LY", "SO", "SS", "YE",
 ]);
 
-// Sanctioned regions inside a country that is otherwise open. Ukraine itself
-// is not blocked -- only the covered territories. Netlify reports a
+// Sanctioned regions inside a country, so their visitors get the sanctions
+// notice rather than the general one. Netlify reports a
 // subdivision code and name, and the code's shape varies by country, so both
 // are matched.
 const TIER_B_REGIONS: Record<string, { codes: string[]; names: string[] }> = {
@@ -100,26 +102,23 @@ const SANCTIONS =
   "We cannot make this material available in this jurisdiction under applicable " +
   "sanctions law.";
 
+const blocked = (reason: string) =>
+  new Response(page(reason), {
+    status: 451,
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+  });
+
 export default async (_request: Request, context: Context) => {
-  const country = context.geo?.country?.code?.toUpperCase();
+  const country = context.geo?.country?.code?.toUpperCase() ?? "";
 
-  // Unknown origin is allowed through: failing open avoids turning a missing
-  // geo lookup into a blocked customer.
-  if (!country) return;
-
-  if (TIER_B.has(country) || inSanctionedRegion(country, context)) {
-    return new Response(page(SANCTIONS), {
-      status: 451,
-      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
-    });
+  if (country && (TIER_B.has(country) || inSanctionedRegion(country, context))) {
+    return blocked(SANCTIONS);
   }
 
-  if (TIER_A.has(country)) {
-    return new Response(page(REGULATORY), {
-      status: 451,
-      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
-    });
-  }
+  if (ALLOWED.has(country)) return; // served: on to the password gate
+
+  // Every other country, and an origin that cannot be determined: blocked.
+  return blocked(REGULATORY);
 };
 
 export const config = { path: "/*" };
