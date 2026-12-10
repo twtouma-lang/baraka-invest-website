@@ -8,7 +8,7 @@ sectors and industries, with Shariah-conscious analysis.
 ```
 baraka-invest-website/
 ├── dist/                      ← the deployed site (Netlify publishes this folder)
-│   ├── index.html             ← website V5, cycle of 30 Nov 2026 (records to Nov 2026), updated 9 Dec 2026 (v3 pricing)
+│   ├── index.html             ← website V5, cycle of 30 Nov 2026 (records to Nov 2026), updated 10 Dec 2026 (v2 of 10 Dec)
 │   └── assets/
 │       ├── fonts/             ← Cinzel + Lato web fonts
 │       ├── img/               ← logo, favicons
